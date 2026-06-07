@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数列找规律 — 出题练习</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: 14px;
+    line-height: 1.6;
+    background: #f5f4f0;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    color: #2c2c2a;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: #2c2c2a;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #888780;
+    margin-bottom: 24px;
+  }
+
+  /* Controls */
+  .controls {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 120px; }
+  .ctrl-group label { font-size: 12px; color: #5f5e5a; font-weight: 500; }
+  select, button {
+    font-size: 13px;
+    border-radius: 8px;
+    border: 0.5px solid rgba(0,0,0,0.2);
+    padding: 7px 10px;
+    background: #fff;
+    color: #2c2c2a;
+    cursor: pointer;
+    outline: none;
+    font-family: inherit;
+  }
+  select:focus { border-color: #185fa5; }
+  .btn-gen {
+    background: #185fa5;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-gen:hover { background: #0c447c; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: #f1efe8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-label { font-size: 11px; color: #888780; }
+  .stat-value { font-size: 22px; font-weight: 500; color: #2c2c2a; margin-top: 2px; }
+  .stat-value.green { color: #3b6d11; }
+  .stat-value.red { color: #a32d2d; }
+
+  /* Question card */
+  .question-card {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-size: 12px;
+    color: #888780;
+    font-weight: 500;
+  }
+  .q-type-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #e6f1fb;
+    color: #185fa5;
+    font-weight: 500;
+  }
+  .sequence-display {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: #2c2c2a;
+    margin-bottom: 18px;
+    font-family: 'Georgia', serif;
+    text-align: center;
+    padding: 14px 0;
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  }
+  .blank {
+    display: inline-block;
+    width: 52px;
+    border-bottom: 2.5px solid #185fa5;
+    vertical-align: bottom;
+    margin: 0 4px;
+    text-align: center;
+    color: #185fa5;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .answer-area {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .answer-input {
+    border: 0.5px solid rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    width: 100px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .answer-input:focus { border-color: #185fa5; }
+  .answer-input.correct { border-color: #3b6d11; background: #eaf3de; }
+  .answer-input.wrong { border-color: #a32d2d; background: #fcebeb; }
+
+  .btn-check {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-check:hover { border-color: #185fa5; color: #185fa5; }
+  .btn-reveal {
+    background: none;
+    border: none;
+    color: #888780;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: inherit;
+    padding: 0;
+  }
+  .btn-reveal:hover { color: #5f5e5a; }
+
+  .feedback {
+    margin-top: 10px;
+    font-size: 13px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { color: #3b6d11; }
+  .feedback.wrong { color: #a32d2d; }
+  .feedback .rule-text {
+    color: #5f5e5a;
+    font-size: 12px;
+    margin-top: 4px;
+    background: #f1efe8;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: 'Georgia', serif;
+  }
+
+  /* Multi-blank */
+  .blanks-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    align-items: center;
+  }
+  .blank-group { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .blank-label { font-size: 11px; color: #888780; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: #888780;
+    font-size: 14px;
+  }
+  .empty-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+    line-height: 1;
+  }
+
+  /* footer */
+  .all-done-banner {
+    background: #eaf3de;
+    border: 0.5px solid #c0dd97;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #3b6d11;
+    text-align: center;
+    display: none;
+    margin-bottom: 16px;
+  }
+  .all-done-banner.show { display: block; }
+
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .sequence-display { font-size: 18px; letter-spacing: 1px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>数列找规律</h1>
+  <p class="subtitle">自动出题 · 填写答案 · 查看解析</p>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <label>难度</label>
+      <select id="diffSelect">
+        <option value="easy">入门（简单）</option>
+        <option value="medium" selected>提高（中等）</option>
+        <option value="hard">挑战（困难）</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>题型</label>
+      <select id="typeSelect">
+        <option value="all">全部类型</option>
+        <option value="arithmetic">等差数列</option>
+        <option value="geometric">等比数列</option>
+        <option value="quadratic">二次数列</option>
+        <option value="fibonacci">斐波那契型</option>
+        <option value="power">幂次数列</option>
+        <option value="mixed">混合规律</option>
+        <option value="alternating">间隔规律</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>题数</label>
+      <select id="countSelect">
+        <option value="3">3 题</option>
+        <option value="5" selected>5 题</option>
+        <option value="8">8 题</option>
+        <option value="10">10 题</option>
+      </select>
+    </div>
+    <button class="btn-gen" onclick="generateQuiz()">出题</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">已出题</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">已作答</div>
+      <div class="stat-value" id="statDone">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">答对</div>
+      <div class="stat-value green" id="statCorrect">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">答错</div>
+      <div class="stat-value red" id="statWrong">0</div>
+    </div>
+  </div>
+
+  <div class="all-done-banner" id="allDoneBanner">
+    全部作答完毕！答对 <span id="finalCorrect">0</span> 题，答错 <span id="finalWrong">0</span> 题。
+  </div>
+
+  <div id="quizArea">
+    <div class="empty-state">
+      <div class="empty-icon">&#8734;</div>
+      <div>点击"出题"开始练习数列找规律</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const rng = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+let quizData = [];
+let answered = { correct: 0, wrong: 0 };
+let answered_ids = new Set();
+
+/* ========= GENERATORS ========= */
+
+function genArithmetic(diff) {
+  let start, step, len;
+  if (diff === 'easy') { start = rng(1, 10); step = rng(1, 5); len = 5; }
+  else if (diff === 'medium') { start = rng(-10, 20); step = rng(-8, 8) || 2; len = 6; }
+  else { start = rng(-20, 30); step = rng(-15, 15) || 3; len = 7; }
+  const seq = [];
+  for (let i = 0; i < len; i++) seq.push(start + i * step);
+  const blankPos = diff === 'easy' ? [len - 1] : [rng(Math.floor(len/2), len-1)];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  const stepStr = step > 0 ? `+${step}` : `${step}`;
+  return {
+    type: '等差数列', typeKey: 'arithmetic',
+    sequence: seq, display, blankPos, answers,
+    rule: `公差为 ${step}，每项 ${stepStr}`,
+  };
+}
+
+function genGeometric(diff) {
+  let start, ratio, len;
+  if (diff === 'easy') { start = rng(1, 4); ratio = pick([2, 3]); len = 5; }
+  else if (diff === 'medium') { start = rng(1, 5); ratio = pick([2, 3, -2, 4]); len = 5; }
+  else { start = rng(1, 3); ratio = pick([2, 3, -3, 4, 5]); len = 6; }
+  const seq = [];
+  for (let i = 0; i < len; i++) seq.push(start * Math.pow(ratio, i));
+  if (seq.some(v => Math.abs(v) > 100000)) return genArithmetic(diff);
+  const blankPos = [len - 1];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  return {
+    type: '等比数列', typeKey: 'geometric',
+    sequence: seq, display, blankPos, answers,
+    rule: `公比为 ${ratio}，每项 ×${ratio}`,
+  };
+}
+
+function genQuadratic(diff) {
+  let a, b, c, len;
+  if (diff === 'easy') { a = rng(1, 2); b = rng(0, 3); c = rng(0, 5); len = 5; }
+  else if (diff === 'medium') { a = rng(1, 3); b = rng(-3, 3); c = rng(-5, 5); len = 6; }
+  else { a = rng(1, 4); b = rng(-5, 5); c = rng(-10, 10); len = 7; }
+  const seq = [];
+  for (let i = 1; i <= len; i++) seq.push(a * i * i + b * i + c);
+  const blankPos = [len - 1];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  const formula = `${a}n² ${b >= 0 ? '+' : ''}${b}n ${c >= 0 ? '+' : ''}${c}`;
+  return {
+    type: '二次数列', typeKey: 'quadratic',
+    sequence: seq, display, blankPos, answers,
+    rule: `通项公式：${formula.replace(/\+\s*-/g, ' - ')}（n 从 1 开始）`,
+  };
+}
+
+function genFibonacci(diff) {
+  let a, b, len;
+  if (diff === 'easy') { a = 1; b = 1; len = 7; }
+  else if (diff === 'medium') { a = rng(1, 5); b = rng(1, 5); len = 7; }
+  else { a = rng(1, 8); b = rng(1, 8); len = 8; }
+  const seq = [a, b];
+  for (let i = 2; i < len; i++) seq.push(seq[i-1] + seq[i-2]);
+  const blankPos = diff === 'easy' ? [len - 1] : [rng(len - 2, len - 1)];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  return {
+    type: '斐波那契型', typeKey: 'fibonacci',
+    sequence: seq, display, blankPos, answers,
+    rule: `相邻两项之和等于下一项：前两项为 ${a}、${b}`,
+  };
+}
+
+function genPower(diff) {
+  const bases = diff === 'easy' ? [2, 3] : diff === 'medium' ? [2, 3, 4] : [2, 3, 4, 5];
+  const offsets = diff === 'easy' ? [0] : [-2, -1, 0, 1, 2];
+  const base = pick(bases);
+  const offset = pick(offsets);
+  const len = diff === 'hard' ? 7 : 6;
+  const seq = [];
+  for (let i = 1; i <= len; i++) seq.push(Math.pow(base, i) + offset);
+  if (seq[len-1] > 200000) return genArithmetic(diff);
+  const blankPos = [len - 1];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  const off = offset === 0 ? '' : (offset > 0 ? ` + ${offset}` : ` - ${Math.abs(offset)}`);
+  return {
+    type: '幂次数列', typeKey: 'power',
+    sequence: seq, display, blankPos, answers,
+    rule: `通项为 ${base}ⁿ${off}（n 从 1 开始）`,
+  };
+}
+
+function genMixed(diff) {
+  const choices = ['arithmetic', 'geometric', 'quadratic', 'fibonacci', 'power'];
+  const t = pick(choices);
+  return genByType(t, diff);
+}
+
+function genAlternating(diff) {
+  const a_start = rng(1, 5);
+  const a_step = rng(1, 4);
+  const b_start = rng(10, 30);
+  const b_step = rng(2, 8) * -1;
+  const len = 8;
+  const seq = [];
+  for (let i = 0; i < len; i++) {
+    if (i % 2 === 0) seq.push(a_start + Math.floor(i/2) * a_step);
+    else seq.push(b_start + Math.floor(i/2) * b_step);
+  }
+  const blankPos = diff === 'easy' ? [len - 1] : [len - 2, len - 1];
+  const display = seq.map((v, i) => blankPos.includes(i) ? null : v);
+  const answers = blankPos.map(i => seq[i]);
+  return {
+    type: '间隔规律', typeKey: 'alternating',
+    sequence: seq, display, blankPos, answers,
+    rule: `奇数位置等差（公差 ${a_step}），偶数位置等差（公差 ${b_step}）`,
+  };
+}
+
+function genByType(type, diff) {
+  const map = {
+    arithmetic: genArithmetic,
+    geometric: genGeometric,
+    quadratic: genQuadratic,
+    fibonacci: genFibonacci,
+    power: genPower,
+    mixed: genMixed,
+    alternating: genAlternating,
+  };
+  return (map[type] || genArithmetic)(diff);
+}
+
+/* ========= UI ========= */
+
+function generateQuiz() {
+  const diff = document.getElementById('diffSelect').value;
+  const type = document.getElementById('typeSelect').value;
+  const count = parseInt(document.getElementById('countSelect').value);
+
+  quizData = [];
+  answered = { correct: 0, wrong: 0 };
+  answered_ids = new Set();
+
+  const types = type === 'all'
+    ? ['arithmetic', 'geometric', 'quadratic', 'fibonacci', 'power', 'alternating']
+    : [type];
+
+  for (let i = 0; i < count; i++) {
+    const t = pick(types);
+    const q = genByType(t, diff);
+    q.id = i;
+    quizData.push(q);
+  }
+
+  updateStats();
+  renderQuiz();
+  document.getElementById('allDoneBanner').classList.remove('show');
+}
+
+function renderQuiz() {
+  const area = document.getElementById('quizArea');
+  if (quizData.length === 0) {
+    area.innerHTML = `<div class="empty-state"><div class="empty-icon">&#8734;</div><div>点击"出题"开始练习数列找规律</div></div>`;
+    return;
+  }
+
+  area.innerHTML = quizData.map((q, idx) => renderQuestion(q, idx)).join('');
+}
+
+function renderQuestion(q, idx) {
+  const seqDisplay = q.display.map((v, i) => {
+    if (v === null) {
+      return `<span class="blank" id="blank_display_${q.id}">?</span>`;
+    }
+    return `<span>${v}</span>`;
+  }).join(`<span style="color:#b4b2a9; margin:0 4px;">,</span>`);
+
+  const blanksInput = q.blankPos.length === 1
+    ? `<div class="answer-area">
+        <span style="font-size:13px;color:#5f5e5a;">填写第 ${q.blankPos[0]+1} 项：</span>
+        <input class="answer-input" type="number" id="ans_${q.id}_0" placeholder="?" onkeydown="if(event.key==='Enter')checkAnswer(${q.id})">
+        <button class="btn-check" onclick="checkAnswer(${q.id})">验证</button>
+        <button class="btn-reveal" onclick="revealAnswer(${q.id})">直接看答案</button>
+      </div>`
+    : `<div class="blanks-row">
+        ${q.blankPos.map((pos, bi) =>
+          `<div class="blank-group">
+            <span class="blank-label">第 ${pos+1} 项</span>
+            <input class="answer-input" type="number" id="ans_${q.id}_${bi}" placeholder="?" style="width:80px;">
+          </div>`).join('')}
+        <button class="btn-check" onclick="checkAnswer(${q.id})" style="margin-top:18px;">验证</button>
+        <button class="btn-reveal" onclick="revealAnswer(${q.id})" style="margin-top:18px;">看答案</button>
+      </div>`;
+
+  return `<div class="question-card" id="qcard_${q.id}">
+    <div class="q-header">
+      <span class="q-num">第 ${idx+1} 题</span>
+      <span class="q-type-badge">${q.type}</span>
+    </div>
+    <div class="sequence-display">${seqDisplay}</div>
+    ${blanksInput}
+    <div class="feedback" id="feedback_${q.id}"></div>
+  </div>`;
+}
+
+function checkAnswer(id) {
+  if (answered_ids.has(id)) return;
+  const q = quizData.find(x => x.id === id);
+  let allCorrect = true;
+  for (let bi = 0; bi < q.answers.length; bi++) {
+    const inp = document.getElementById(`ans_${id}_${bi}`);
+    if (!inp) continue;
+    const val = parseFloat(inp.value);
+    const expected = q.answers[bi];
+    if (isNaN(val) || val !== expected) {
+      allCorrect = false;
+      inp.classList.add('wrong');
+      inp.classList.remove('correct');
+    } else {
+      inp.classList.add('correct');
+      inp.classList.remove('wrong');
+    }
+  }
+
+  const fb = document.getElementById(`feedback_${id}`);
+  if (allCorrect) {
+    fb.className = 'feedback show correct';
+    fb.innerHTML = `答对了！答案：${q.answers.join('、')}<div class="rule-text">规律：${q.rule}</div>`;
+    answered.correct++;
+  } else {
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `不对哦，正确答案是：${q.answers.join('、')}<div class="rule-text">规律：${q.rule}</div>`;
+    answered.wrong++;
+  }
+
+  // disable inputs
+  q.blankPos.forEach((_, bi) => {
+    const inp = document.getElementById(`ans_${id}_${bi}`);
+    if (inp) inp.disabled = true;
+  });
+
+  answered_ids.add(id);
+  updateStats();
+  checkAllDone();
+}
+
+function revealAnswer(id) {
+  if (answered_ids.has(id)) return;
+  const q = quizData.find(x => x.id === id);
+  q.blankPos.forEach((_, bi) => {
+    const inp = document.getElementById(`ans_${id}_${bi}`);
+    if (inp) {
+      inp.value = q.answers[bi];
+      inp.classList.add('wrong');
+      inp.disabled = true;
+    }
+  });
+  const fb = document.getElementById(`feedback_${id}`);
+  fb.className = 'feedback show wrong';
+  fb.innerHTML = `答案：${q.answers.join('、')}<div class="rule-text">规律：${q.rule}</div>`;
+  answered.wrong++;
+  answered_ids.add(id);
+  updateStats();
+  checkAllDone();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = quizData.length;
+  document.getElementById('statDone').textContent = answered_ids.size;
+  document.getElementById('statCorrect').textContent = answered.correct;
+  document.getElementById('statWrong').textContent = answered.wrong;
+}
+
+function checkAllDone() {
+  if (answered_ids.size === quizData.length && quizData.length > 0) {
+    const banner = document.getElementById('allDoneBanner');
+    document.getElementById('finalCorrect').textContent = answered.correct;
+    document.getElementById('finalWrong').textContent = answered.wrong;
+    banner.classList.add('show');
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+</script>
+</body>
+</html>
